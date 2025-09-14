@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Path Of A Wisher</title>
+    <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700;900&family=Old+Standard+TT:ital,wght@0,400;0,700;1,400&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&display=swap');
+        
+        body {
+            font-family: 'Old Standard TT', serif;
+            background: #f4f1e8;
+            background-image: 
+                radial-gradient(circle at 25% 25%, #e8e0d0 0%, transparent 50%),
+                radial-gradient(circle at 75% 75%, #e0d8c8 0%, transparent 50%),
+                linear-gradient(45deg, transparent 49%, rgba(139, 115, 85, 0.03) 50%, transparent 51%);
+            position: relative;
+            overflow-x: hidden;
+        }
+        
+        /* Vintage newspaper texture */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                repeating-linear-gradient(
+                    0deg,
+                    transparent,
+                    transparent 2px,
+                    rgba(139, 115, 85, 0.02) 2px,
+                    rgba(139, 115, 85, 0.02) 4px
+                );
+            pointer-events: none;
+            z-index: 1;
+        }
+        
+        /* Starfield background */
+        .starfield {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+        }
+        
+        .star {
+            position: absolute;
+            background: #8b7355;
+            border-radius: 50%;
+            animation: twinkle 4s infinite;
+            opacity: 0.3;
+        }
+        
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.1; }
+            50% { opacity: 0.4; }
+        }
+        
+        .moon-phase {
+            position: absolute;
+            top: 8%;
+            right: 8%;
+            width: 60px;
+            height: 60px;
+            background: #8b7355;
+            border-radius: 50%;
+            opacity: 0.15;
+        }
+        
+        .moon-phase::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 25%;
+            width: 75%;
+            height: 100%;
+            background: #f4f1e8;
+            border-radius: 50%;
+        }
+        
+        .newspaper-masthead {
+            border: 4px double #2c1810;
+            background: #faf8f3;
+            position: relative;
+            box-shadow: inset 0 0 20px rgba(44, 24, 16, 0.1);
+        }
+        
+        .newspaper-masthead::before {
+            content: '';
+            position: absolute;
+            top: 8px;
+            left: 8px;
+            right: 8px;
+            bottom: 8px;
+            border: 1px solid #2c1810;
+        }
+        
+        .vintage-ornament {
+            font-family: serif;
+            font-size: 24px;
+            color: #2c1810;
+            text-align: center;
+            margin: 10px 0;
+        }
+        
+        .newspaper-date {
+            font-family: 'Old Standard TT', serif;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: #2c1810;
+            text-align: center;
+            border-top: 1px solid #2c1810;
+            border-bottom: 1px solid #2c1810;
+            padding: 8px 0;
+            margin: 15px 0;
+        }
+        
+        .newspaper-column {
+            background: #faf8f3;
+            border: 2px solid #2c1810;
+            position: relative;
+            box-shadow: 
+                0 4px 8px rgba(44, 24, 16, 0.15),
+                inset 0 1px 0 rgba(255, 255, 255, 0.8);
+        }
+        
+        .newspaper-column::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image: 
+                radial-gradient(circle at 15% 15%, rgba(139, 115, 85, 0.05) 0%, transparent 30%),
+                radial-gradient(circle at 85% 85%, rgba(139, 115, 85, 0.05) 0%, transparent 30%);
+            pointer-events: none;
+        }
+        
+        .column-header {
+            background: #2c1810;
+            color: #faf8f3;
+            text-align: center;
+            padding: 12px;
+            margin: -2px -2px 20px -2px;
+            font-family: 'Playfair Display', serif;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-size: 16px;
+        }
+        
+        .newspaper-divider {
+            height: 1px;
+            background: #2c1810;
+            margin: 20px 0;
+            position: relative;
+        }
+        
+        .newspaper-divider::before {
+            content: '✦';
+            position: absolute;
+            left: 50%;
+            top: -10px;
+            transform: translateX(-50%);
+            background: #faf8f3;
+            padding: 0 10px;
+            color: #2c1810;
+            font-size: 18px;
+        }
+        
+        .form-shadow {
+            box-shadow: 
+                0 8px 16px rgba(44, 24, 16, 0.2),
+                inset 0 1px 0 rgba(255, 255, 255, 0.8);
+        }
+        
+        .success-popup {
+            animation: slideIn 0.3s ease-out;
+        }
+        
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .loading-spinner {
+            border: 2px solid #f3f4f6;
+            border-top: 2px solid #2c1810;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .constellation {
+            position: absolute;
+            top: 25%;
+            left: 3%;
+            width: 80px;
+            height: 80px;
+            opacity: 0.2;
+        }
+        
+        .eclipse-shadow {
+            position: absolute;
+            bottom: 20%;
+            right: 3%;
+            width: 50px;
+            height: 50px;
+            background: radial-gradient(circle, transparent 30%, rgba(44, 24, 16, 0.1) 31%, rgba(44, 24, 16, 0.1) 40%, transparent 41%);
+            border-radius: 50%;
+        }
+        
+        .vintage-input {
+            background: #fefcf8;
+            border: 1px solid #8b7355;
+            font-family: 'Old Standard TT', serif;
+            color: #2c1810;
+        }
+        
+        .vintage-input:focus {
+            border-color: #2c1810;
+            box-shadow: inset 0 1px 3px rgba(44, 24, 16, 0.1);
+            background: #fff;
+        }
+        
+        .vintage-button {
+            background: linear-gradient(to bottom, #2c1810 0%, #1a0f08 100%);
+            border: 2px solid #2c1810;
+            color: #faf8f3;
+            font-family: 'Playfair Display', serif;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 600;
+        }
+        
+        .vintage-button:hover {
+            background: linear-gradient(to bottom, #1a0f08 0%, #2c1810 100%);
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+    </style>
+</head>
+<body class="min-h-screen py-12 px-4 relative">
+    <!-- Starfield Background -->
+    <div class="starfield" id="starfield"></div>
+    
+    <!-- Moon Phase -->
+    <div class="moon-phase"></div>
+    
+    <!-- Constellation -->
+    <div class="constellation">
+        <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="20" cy="30" r="1.5" fill="#d4af37"/>
+            <circle cx="40" cy="20" r="1" fill="#d4af37"/>
+            <circle cx="60" cy="35" r="1.5" fill="#d4af37"/>
+            <circle cx="80" cy="25" r="1" fill="#d4af37"/>
+            <circle cx="30" cy="60" r="1" fill="#d4af37"/>
+            <circle cx="70" cy="70" r="1.5" fill="#d4af37"/>
+            <line x1="20" y1="30" x2="40" y2="20" stroke="#d4af37" stroke-width="0.5" opacity="0.6"/>
+            <line x1="40" y1="20" x2="60" y2="35" stroke="#d4af37" stroke-width="0.5" opacity="0.6"/>
+            <line x1="60" y1="35" x2="80" y2="25" stroke="#d4af37" stroke-width="0.5" opacity="0.6"/>
+            <line x1="30" y1="60" x2="70" y2="70" stroke="#d4af37" stroke-width="0.5" opacity="0.6"/>
+        </svg>
+    </div>
+    
+    <!-- Eclipse Shadow -->
+    <div class="eclipse-shadow"></div>
+
+    <div class="max-w-2xl mx-auto relative z-10">
+        <!-- Newspaper Masthead -->
+        <div class="newspaper-masthead p-8 mb-8">
+            <div class="vintage-ornament">◯ ☽ ◑ ● ◐ ❨ ◯</div>
+            <h1 class="text-4xl font-black text-center text-gray-900 mb-2" style="font-family: 'Playfair Display', serif; text-transform: uppercase; letter-spacing: 3px;">
+                The Wish Verse
+            </h1>
+            <div class="text-center text-sm text-gray-700 mb-3" style="font-family: 'Old Standard TT', serif;">
+                EST. 2024 • VOLUME VI.I.II • NO. 01
+            </div>
+            <div class="newspaper-date">
+                <script>document.write(new Date().toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }).toUpperCase())</script>
+            </div>
+            <div class="text-center mt-4">
+                <h2 class="text-2xl font-bold text-gray-900 mb-2" style="font-family: 'Playfair Display', serif;">
+                    PATH OF A WISHER
+                </h2>
+                <p class="text-gray-700 italic text-lg" style="font-family: 'Old Standard TT', serif;">
+                    "Imperfections make things more beautiful"
+                </p>
+            </div>
+            <div class="vintage-ornament">◯ ☽ ◑ ● ◐ ❨ ◯</div>
+        </div>
+        
+        <!-- Newspaper Column -->
+        <div class="newspaper-column p-0 form-shadow">
+            <div class="column-header">
+                Wish Submission Department
+            </div>
+            <div class="p-8">
+                <div class="text-center mb-6">
+                    <p class="text-gray-800 text-sm" style="font-family: 'Old Standard TT', serif; line-height: 1.6;">
+                        <strong>NOTICE TO WISHERS:</strong> The Celestial Chronicle invites all dreamers, stargazers, 
+                        and believers to submit their most cherished wishes for publication in our cosmic archives. 
+                        Submissions will be reviewed by our Astronomical Editorial Board.
+                    </p>
+                </div>
+                <div class="newspaper-divider"></div>
+            <form id="storyForm" class="space-y-6">
+                <!-- Name Field -->
+                <div>
+                    <label for="from_name" class="block text-sm font-bold text-gray-900 mb-2 uppercase tracking-wide" style="font-family: 'Old Standard TT', serif;">What's your name dear, Wisher?</label>
+                    <input 
+                        type="text" 
+                        id="from_name" 
+                        name="from_name" 
+                        required
+                        class="vintage-input w-full px-4 py-3 transition-all duration-200 outline-none"
+                        placeholder="Enter your distinguished name..."
+                    >
+                </div>
+                
+                <!-- Email Field -->
+                <div>
+                    <label for="from_email" class="block text-sm font-bold text-gray-900 mb-2 uppercase tracking-wide" style="font-family: 'Old Standard TT', serif;">Enter your Wish Email</label>
+                    <input 
+                        type="email" 
+                        id="from_email" 
+                        name="from_email" 
+                        required
+                        class="vintage-input w-full px-4 py-3 transition-all duration-200 outline-none"
+                        placeholder="your.correspondence@gmail.com"
+                    >
+                </div>
+                
+                <!-- Wish Title Field -->
+                <div>
+                    <label for="article_title" class="block text-sm font-bold text-gray-900 mb-2 uppercase tracking-wide" style="font-family: 'Old Standard TT', serif;">Title of your Wish Article or Story</label>
+                    <input 
+                        type="text" 
+                        id="article_title" 
+                        name="article_title" 
+                        required
+                        class="vintage-input w-full px-4 py-3 transition-all duration-200 outline-none"
+                        placeholder="A Headline Worthy of the Front Page..."
+                    >
+                </div>
+                
+                <!-- Instagram Handle Field -->
+                <div>
+                    <label for="insta_handle" class="block text-sm font-bold text-gray-900 mb-2 uppercase tracking-wide" style="font-family: 'Old Standard TT', serif;">Your Instagram Handle <span class="text-gray-600 text-xs normal-case">(optional)</span></label>
+                    <div class="relative">
+                        <span class="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-600 font-medium">@</span>
+                        <input 
+                            type="text" 
+                            id="insta_handle" 
+                            name="insta_handle"
+                            class="vintage-input w-full pl-8 pr-4 py-3 transition-all duration-200 outline-none"
+                            placeholder="your_insta_handle"
+                        >
+                    </div>
+                </div>
+                
+                <!-- Article Field -->
+                <div>
+                    <label for="message" class="block text-sm font-bold text-gray-900 mb-2 uppercase tracking-wide" style="font-family: 'Old Standard TT', serif;">Enter your Wish story here</label>
+                    <textarea 
+                        id="message" 
+                        name="message" 
+                        rows="8" 
+                        required
+                        class="vintage-input w-full px-4 py-3 transition-all duration-200 outline-none resize-none"
+                        placeholder="In the tradition of great storytellers, chronicle your celestial encounter... What astronomical phenomenon stirred your soul? How did the heavens align to grant your deepest desire? Write as if for tomorrow's front page..."
+                    ></textarea>
+                </div>
+                
+                <!-- Submit Button -->
+                <div class="newspaper-divider"></div>
+                <div class="text-center pt-4">
+                    <button 
+                        type="submit" 
+                        id="submitBtn"
+                        class="vintage-button py-4 px-12 transform hover:scale-[1.02] transition-all duration-300 focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none"
+                    >
+                        <span id="submitText" class="flex items-center justify-center">
+                            Submit to Editorial Board
+                        </span>
+                        <div id="loadingSpinner" class="loading-spinner mx-auto hidden"></div>
+                    </button>
+                    <p class="text-xs text-gray-600 mt-3" style="font-family: 'Old Standard TT', serif;">
+                        All submissions subject to editorial review • Est. processing time: 24-48 hours
+                    </p>
+                </div>
+            </form>
+            </div>
+        </div>
+        
+        <!-- Success Popup -->
+        <div id="successPopup" class="hidden fixed inset-0 bg-black bg-opacity-80 flex items-center justify-center p-4 z-50">
+            <div class="newspaper-column p-0 max-w-lg w-full text-center success-popup">
+                <div class="column-header">
+                    Editorial Confirmation
+                </div>
+                <div class="p-8">
+                    <div class="w-16 h-16 bg-gray-900 text-white rounded-full flex items-center justify-center mx-auto mb-6 border-2 border-gray-700">
+                        <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                        </svg>
+                    </div>
+                    <h3 class="text-xl font-bold text-gray-900 mb-4 uppercase tracking-wide" style="font-family: 'Playfair Display', serif;">
+                        Submission Received
+                    </h3>
+                    <div class="newspaper-divider mb-4"></div>
+                    <p class="text-gray-800 mb-6 text-sm leading-relaxed" style="font-family: 'Old Standard TT', serif;">
+                        <strong>NOTICE:</strong> Your celestial chronicle has been successfully received by 
+                        The Wish Verse editorial department. A formal acknowledgment has been 
+                        dispatched to your correspondence address via our Wish World Chronical system.
+                    </p>
+                    <p class="text-xs text-gray-600 mb-6 italic" style="font-family: 'Old Standard TT', serif;">
+                        "Every wish submitted becomes part of our eternal cosmic record"
+                    </p>
+                    <button 
+                        onclick="closeSuccessPopup()" 
+                        class="vintage-button px-8 py-3 transition-all duration-300"
+                    >
+                        Return to Chronicle
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Generate starfield
+        function createStarfield() {
+            const starfield = document.getElementById('starfield');
+            const numStars = 150;
+            
+            for (let i = 0; i < numStars; i++) {
+                const star = document.createElement('div');
+                star.className = 'star';
+                star.style.left = Math.random() * 100 + '%';
+                star.style.top = Math.random() * 100 + '%';
+                star.style.width = Math.random() * 3 + 1 + 'px';
+                star.style.height = star.style.width;
+                star.style.animationDelay = Math.random() * 3 + 's';
+                starfield.appendChild(star);
+            }
+        }
+        
+        // Initialize starfield on page load
+        document.addEventListener('DOMContentLoaded', createStarfield);
+        
+        // Initialize EmailJS with your public key
+        emailjs.init('Ujoy2QmgvI5WhfOrS');
+        
+        // Configuration - Your EmailJS credentials
+        const CONFIG = {
+            serviceId: 'service_5j7hfna',
+            templateToYou: 'template_7ozb2ib',
+            templateToThem: 'template_ayopzwf'
+        };
+        
+        // Form elements
+        const form = document.getElementById('storyForm');
+        const submitBtn = document.getElementById('submitBtn');
+        const submitText = document.getElementById('submitText');
+        const loadingSpinner = document.getElementById('loadingSpinner');
+        const successPopup = document.getElementById('successPopup');
+        
+        // Form submission handler
+        form.addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            // Show loading state
+            setLoadingState(true);
+            
+            try {
+                // Get form data
+                const formData = new FormData(form);
+                const templateParams = {
+                    from_name: formData.get('from_name'),
+                    from_email: formData.get('from_email'),
+                    message: formData.get('message'),
+                    article_title: formData.get('article_title'),
+                    insta_handle: formData.get('insta_handle') || 'Not provided'
+                };
+                
+                // Send email to website owner
+                await emailjs.send(
+                    CONFIG.serviceId,
+                    CONFIG.templateToYou,
+                    templateParams
+                );
+                
+                // Send confirmation email to user
+                await emailjs.send(
+                    CONFIG.serviceId,
+                    CONFIG.templateToThem,
+                    templateParams
+                );
+                
+                // Show success popup
+                showSuccessPopup();
+                
+                // Reset form
+                form.reset();
+                
+            } catch (error) {
+                console.error('Error sending emails:', error);
+                alert('Sorry, there was an error submitting your story. Please try again.');
+            } finally {
+                // Hide loading state
+                setLoadingState(false);
+            }
+        });
+        
+        // Loading state management
+        function setLoadingState(isLoading) {
+            submitBtn.disabled = isLoading;
+            if (isLoading) {
+                submitText.classList.add('hidden');
+                loadingSpinner.classList.remove('hidden');
+            } else {
+                submitText.classList.remove('hidden');
+                loadingSpinner.classList.add('hidden');
+            }
+        }
+        
+        // Success popup management
+        function showSuccessPopup() {
+            successPopup.classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+        }
+        
+        function closeSuccessPopup() {
+            successPopup.classList.add('hidden');
+            document.body.style.overflow = 'auto';
+        }
+        
+        // Close popup when clicking outside
+        successPopup.addEventListener('click', function(e) {
+            if (e.target === successPopup) {
+                closeSuccessPopup();
+            }
+        });
+        
+        // Close popup with Escape key
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape' && !successPopup.classList.contains('hidden')) {
+                closeSuccessPopup();
+            }
+        });
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'97e9327fe5664ea5',t:'MTc1Nzc4Mjc4OS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
